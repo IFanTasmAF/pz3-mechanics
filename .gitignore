@@ -1,0 +1,7 @@
+build/
+frames/
+shots/
+*.obj
+*.exe
+*.dll
+build_log.txt
