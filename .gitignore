@@ -5,3 +5,5 @@ shots/
 *.exe
 *.dll
 build_log.txt
+.vs/
+*.vcxproj.user

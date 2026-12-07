@@ -1,0 +1,16 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+Project("{BC8A1FFA-BEE3-4634-8014-F334798102B3}") = "pz3_mechanics", "pz3_mechanics.vcxproj", "{845DAB12-131C-4D65-B764-7A954CC15999}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{845DAB12-131C-4D65-B764-7A954CC15999}.Debug|x64.ActiveCfg = Debug|x64
+		{845DAB12-131C-4D65-B764-7A954CC15999}.Debug|x64.Build.0 = Debug|x64
+		{845DAB12-131C-4D65-B764-7A954CC15999}.Release|x64.ActiveCfg = Release|x64
+		{845DAB12-131C-4D65-B764-7A954CC15999}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+EndGlobal
