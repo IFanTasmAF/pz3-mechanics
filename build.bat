@@ -16,7 +16,7 @@ if not exist build mkdir build
 echo === Compiling ===
 cl /nologo /std:c++17 /EHsc /O2 /MD /utf-8 /W3 ^
    /I"%SFML%\include" ^
-   src\main.cpp srcpp.cpp src\physics.cpp src\scene.cpp src\tests.cpp ^
+   src\main.cpp src\app.cpp src\physics.cpp src\scene.cpp src\tests.cpp ^
    /Fo:build\ /Fe:build\pz3_mechanics.exe ^
    /link /LIBPATH:"%SFML%\lib" sfml-graphics.lib sfml-window.lib sfml-system.lib
 
