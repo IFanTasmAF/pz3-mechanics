@@ -115,6 +115,45 @@ void testMultiRateLimit()
     check(p.pos.x > 914.f && p.vel.x > 0.f, "Multi-rate предел (6000 px/с)", buf);
 }
 
+void testCircleResponse(CollisionMode mode, float dt, bool approaching, const char* name)
+{
+    World w;
+    w.mode = mode;
+    w.gravity = 0.f;
+    w.restitution = 1.f;
+
+    Body a, b;
+    a.pos = {0.f, 0.f};
+    b.pos = {approaching ? 4.f : 1.5f, 0.f};
+    a.radius = b.radius = 1.f;
+    a.invMass = b.invMass = 1.f;
+    a.vel = {approaching ? 2.f : -2.f, 0.f};
+    b.vel = {-a.vel.x, 0.f};
+    w.bodies = {a, b};
+
+    w.stepGroup(RateGroup::Normal60, dt);
+    check(std::fabs(w.bodies[0].vel.x + 2.f) < 1e-5f &&
+          std::fabs(w.bodies[1].vel.x - 2.f) < 1e-5f,
+          name, "после шага vx = -2, +2 px/с");
+}
+
+void testCCDWallAtStepEnd()
+{
+    World w;
+    w.mode = CollisionMode::CCD;
+    w.gravity = 0.f;
+    w.restitution = 1.f;
+    w.walls.push_back({{3.f, -5.f}, {4.f, 5.f}});
+    Body b;
+    b.radius = b.invMass = 1.f;
+    b.vel = {4.f, 0.f};
+    w.bodies.push_back(b);
+
+    w.stepGroup(RateGroup::Normal60, 0.5f);
+    check(w.bodies[0].pos.x == 2.f && w.bodies[0].vel.x == -4.f,
+          "CCD: стена на границе шага", "касание при t = 0,5 с и отскок в том же шаге");
+}
+
 // --- 6. Детерминизм: два прогона сцены дают битово одинаковый результат ---
 void testDeterminism()
 {
@@ -135,7 +174,7 @@ void testDeterminism()
             && a.bodies[i].vel.y == b.bodies[i].vel.y;
 
     check(same, "Детерминизм (2 прогона x 300 кадров)",
-          same ? "позиции и скорости всех тел совпали бит-в-бит" : "результаты разошлись");
+          same ? "позиции и скорости всех тел совпали при сравнении оператором ==" : "результаты разошлись");
 }
 
 // --- 7. Тайминги: среднее время шага физики на кадр ---
@@ -179,6 +218,11 @@ int runTests()
     testCCDBlocks();
     testMultiRateBlocks();
     testMultiRateLimit();
+    testCircleResponse(CollisionMode::Discrete, 0.75f, true, "Discrete: обмен скоростями кругов");
+    testCircleResponse(CollisionMode::Discrete, 0.0625f, false, "Discrete: круги расходятся");
+    testCircleResponse(CollisionMode::CCD, 0.75f, true, "CCD: обмен скоростями кругов");
+    testCircleResponse(CollisionMode::CCD, 0.5f, true, "CCD: круги на границе шага");
+    testCCDWallAtStepEnd();
     testDeterminism();
     testTiming();
 

@@ -159,11 +159,11 @@ void World::resolveOverlap(Body& a, Body& b)
     }
 
     // Импульс только если тела сближаются.
-    float relVel = (a.vel - b.vel).dot(n);
+    float relVel = (b.vel - a.vel).dot(n);
     if (relVel < 0.f && invSum > kEps) {
         float j = -(1.f + restitution) * relVel / invSum;
-        a.vel += n * (j * a.invMass);
-        if (b.invMass != 0.f) b.vel += n * (-j * b.invMass);
+        a.vel += n * (-j * a.invMass);
+        if (b.invMass != 0.f) b.vel += n * (j * b.invMass);
     }
 }
 
@@ -224,13 +224,13 @@ void World::stepCCD(RateGroup g, float dt)
                 Vec2 vrel = (b.group == g && b.invMass != 0.f) ? (a.vel - b.vel) : a.vel;
                 float t;
                 if (sweptCircleVsCircle(a.pos, vrel, b.pos, a.radius + b.radius, bestT, t)) {
-                    if (t < bestT) { bestT = t; hitI = (int)i; hitJ = (int)j; hitWall = -1; }
+                    if (hitI < 0 || t < bestT) { bestT = t; hitI = (int)i; hitJ = (int)j; hitWall = -1; }
                 }
             }
             for (size_t k = 0; k < walls.size(); ++k) {
                 float t; Vec2 n;
                 if (sweptCircleVsAABB(a.pos, a.vel, a.radius, walls[k], bestT, t, n)) {
-                    if (t < bestT) { bestT = t; hitI = (int)i; hitJ = -2; hitWall = (int)k; wallN = n; }
+                    if (hitI < 0 || t < bestT) { bestT = t; hitI = (int)i; hitJ = -2; hitWall = (int)k; wallN = n; }
                 }
             }
         }
@@ -260,11 +260,11 @@ void World::collideBodies(Body& a, Body& b)
     float invSum = a.invMass + b.invMass;
     if (invSum < kEps) return;
 
-    float relVel = (a.vel - b.vel).dot(n);
+    float relVel = (b.vel - a.vel).dot(n);
     if (relVel >= 0.f) return; // уже расстаются
     float j = -(1.f + restitution) * relVel / invSum;
-    a.vel += n * (j * a.invMass);
-    if (b.invMass != 0.f) b.vel += n * (-j * b.invMass);
+    a.vel += n * (-j * a.invMass);
+    if (b.invMass != 0.f) b.vel += n * (j * b.invMass);
 
     // Небольшая позиционная коррекция против "залипания" при следующих итерациях.
     Vec2 d = b.pos - a.pos;
